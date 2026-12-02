@@ -44,7 +44,7 @@ sägs står också skrivet.
 | Återkoppling + nytt försök | fel svar → ledtråd, knappen felmarkeras 0,9 s, inget straff | ja |
 | Ingen inloggning/reklam/länkar ut | `check_app` + genomläsning | ja |
 | Korrekt fakta | `node verify.cjs` mot oberoende regelbok: 30 uppgifter, 20 000 rundor, 200 000 tryckta svar, 0 brott | 0 fel |
-| Ljud | 30 engelska satspar (en-US-Aria) + 30 förklaringar + ledtråd + nivåklara (sv-SE-Sofie) som mp3, talsyntes bara reserv | se ljudrapport |
+| Ljud | 30 engelska satspar + 30 förklaringar + ledtråd + nivåklara som mp3 (Shipholms röst omni), talsyntes bara reserv | se ljudrapport |
 
 **Not om touch:** den här körningens CDP-session svarade timeout på `Input.dispatchTouchEvent`
 (även efter omförsök), så hela nivå 1 spelades med koordinattryck (`Input.dispatchMouseEvent`),
