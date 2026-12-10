@@ -20,6 +20,10 @@
  *   window.__rostOmTyst(text) -> säger raden bara om inget annat hörs just nu
  *   window.__rostStopp()      -> stoppar pågående fil och tömmer kön
  *   window.__rostFinns(text)  -> true om hela texten har en fil eller kan sättas ihop av filer
+ *   window.__rostTyst()       -> true om ingen rad hörs och ingen väntar
+ *   window.__rostNar(fn, max) -> kör fn när rösten har läst klart (högst efter max ms, 30 000 om inget ges)
+ *
+ * Gå aldrig vidare på en klocka medan en rad hörs: __rostNar(gaVidare) eller en Nästa-knapp.
  */
 (function () {
   var ROST = (window.__ROST = window.__ROST || {});
@@ -145,6 +149,14 @@
     if (!filer(text)) return false;
     if (!ledig() || ko.length) return true;
     return window.__rost(text);
+  };
+
+  /* När rösten har läst klart: ingen rad spelas, ingen väntar. */
+  function tyst() { return ledig() && !ko.length && !kedja.length; }
+  window.__rostTyst = tyst;
+  window.__rostNar = function (fn, max) {
+    var slut = Date.now() + (max || 30000);
+    (function titta() { if (tyst() || Date.now() > slut) fn(); else setTimeout(titta, 150); })();
   };
 
   /* Ett tryck på sidan låser upp ljudet i iOS/Safari: spela en tyst fil en gång. */

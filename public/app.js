@@ -24,7 +24,8 @@
     nivaText: $('#nivaText'), stjarnText: $('#stjarnText'), prickar: $('#prickar'),
     klart: $('#klart'), klartTitel: $('#klartTitel'), klartText: $('#klartText'),
     klartStjarnor: $('#klartStjarnor'), klartKnapp: $('#klartKnapp'), klartIgen: $('#klartIgen'),
-    ljud: $('#ljud'), framsteg: $('#framsteg')
+    ljud: $('#ljud'), framsteg: $('#framsteg'),
+    nastarad: $('#nastarad'), nasta: $('#nasta')
   };
 
   /* ---------- ljud ---------- */
@@ -90,6 +91,7 @@
     el.fraga.classList.remove('svarad');
     el.aterkoppling.textContent = '';
     el.aterkoppling.classList.remove('visa');
+    el.nastarad.hidden = true;
     el.satsA.textContent = r.a;
     el.satsB.textContent = r.b;
     el.lucka.textContent = '?';
@@ -139,7 +141,7 @@
       tal(r.forkl);
       window.skolappar?.event?.('round_done', 100);
       S.svar.push({ id: S.index, ratt: true, forsta: S.forsta });
-      setTimeout(nasta, 1750);
+      visaNasta();
     } else {
       S.forsta = false;
       knapp.classList.add('fel');
@@ -154,7 +156,15 @@
     }
   }
 
+  /* Nästa: rösten får läsa klart förklaringen tills barnet trycker. Ingen klocka går vidare. */
+  function visaNasta() {
+    el.nastarad.hidden = false;
+    el.nasta.scrollIntoView({ block: 'nearest' });
+  }
+
   function nasta() {
+    if (!S.last) return;
+    try { window.__rostStopp?.(); } catch (e) {}
     S.index++;
     if (S.index >= S.rader.length) { klart(); return; }
     visaFraga();
@@ -190,6 +200,7 @@
 
   /* ---------- start ---------- */
   $('#play').addEventListener('click', () => startaNiva(1));
+  el.nasta.addEventListener('click', nasta);
   el.klartKnapp.addEventListener('click', () => {
     if (S.niva < 3) startaNiva(S.niva + 1);
     else { S.stjarnor = 0; startaNiva(1); }
@@ -201,7 +212,7 @@
     el.ljud.setAttribute('aria-pressed', String(S.ljud));
     el.ljud.textContent = S.ljud ? '🔊' : '🔇';
     if (!S.ljud) {
-      try { window.__rostStopp?.cancel(); } catch (e) {}
+      try { window.__rostStopp?.(); } catch (e) {}
       window.skolappar?.event?.('sound_off');
     } else { blipp(600, 'triangle', 0.12); }
   });
@@ -219,6 +230,6 @@
 
   window.__lankorden = { S, startaNiva, valj, DATA };
   document.addEventListener('visibilitychange', () => {
-    if (document.hidden) { try { window.__rostStopp?.cancel(); } catch (e) {} }
+    if (document.hidden) { try { window.__rostStopp?.(); } catch (e) {} }
   });
 })();
